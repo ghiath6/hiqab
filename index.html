@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans A
 main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
 h1{font-family:Amiri,serif;font-size:2.3rem;line-height:1.2;margin:6px 0 0;color:var(--gold)}
 .stat{color:var(--mute);margin:2px 0 14px;font-size:.95rem}
-input[type=search],input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input[type=search],input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px}
 .chips button{font:inherit;font-size:.88rem;white-space:nowrap;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -45,14 +45,16 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 <main>
 <h1>حِقَب</h1>
 <p class="stat" id="stat"></p>
-<input type="search" id="q" placeholder="ابحث باسم المسلسل أو البلد أو الشخصية" aria-label="بحث">
+<input type="search" id="q" placeholder="ابحث باسم العمل أو البلد أو الشخصية" aria-label="بحث">
+<div class="chips" id="kinds"></div>
 <div class="chips" id="chips"></div>
 <ul id="list"></ul>
 
 <details>
-<summary>أضف مسلسلاً</summary>
+<summary>أضف مسلسلاً أو فيلماً</summary>
 <div class="form">
-<input type="text" id="nt" maxlength="60" placeholder="اسم المسلسل">
+<select id="nk"><option value="مسلسل">مسلسل</option><option value="فيلم">فيلم</option></select>
+<input type="text" id="nt" maxlength="60" placeholder="الاسم">
 <div class="two">
 <input type="number" id="ny" inputmode="numeric" min="1900" max="2100" placeholder="سنة الإنتاج">
 <input type="text" id="nc" maxlength="20" placeholder="البلد">
@@ -67,25 +69,43 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 <script>
 (function(){
 var DATA=[
-{id:"d1",t:"الزير سالم",y:2000,c:"سوريا",e:"الجاهلية",d:"حرب البسوس بين بكر وتغلب."},
-{id:"d2",t:"عمر",y:2012,c:"إنتاج خليجي",e:"صدر الإسلام",d:"سيرة الخليفة عمر بن الخطاب."},
-{id:"d3",t:"الحجاج",y:2003,c:"سوريا",e:"العصر الأموي",d:"سيرة الحجاج بن يوسف الثقفي."},
-{id:"d4",t:"صقر قريش",y:2002,c:"سوريا",e:"الأندلس",d:"عبد الرحمن الداخل وتأسيس الحكم الأموي في الأندلس."},
-{id:"d5",t:"ربيع قرطبة",y:2003,c:"سوريا",e:"الأندلس",d:"حقبة الخلافة الأموية في قرطبة."},
-{id:"d6",t:"ملوك الطوائف",y:2005,c:"سوريا",e:"الأندلس",d:"سقوط الخلافة وتفكك الأندلس إلى دويلات."},
-{id:"d7",t:"الحشاشين",y:2024,c:"مصر",e:"العصر السلجوقي",d:"طائفة الحشاشين بقيادة حسن الصباح."},
-{id:"d8",t:"قيامة أرطغرل",y:2014,c:"تركيا",e:"العصر السلجوقي",d:"حياة أرطغرل والد مؤسس الدولة العثمانية."},
-{id:"d9",t:"المؤسس عثمان",y:2019,c:"تركيا",e:"العصر العثماني",d:"تأسيس الدولة العثمانية."},
-{id:"d10",t:"حريم السلطان",y:2011,c:"تركيا",e:"العصر العثماني",d:"عهد السلطان سليمان القانوني."},
-{id:"d11",t:"السلطان عبد الحميد",y:2017,c:"تركيا",e:"العصر العثماني",d:"عهد السلطان عبد الحميد الثاني."},
-{id:"d12",t:"التغريبة الفلسطينية",y:2004,c:"سوريا",e:"العصر الحديث",d:"رحلة عائلة فلسطينية منذ ثلاثينيات القرن العشرين."}
+{id:"d1",t:"الزير سالم",y:2000,k:"مسلسل",c:"سوريا",e:"الجاهلية",d:"حرب البسوس بين بكر وتغلب."},
+{id:"d2",t:"عمر",y:2012,k:"مسلسل",c:"إنتاج خليجي",e:"صدر الإسلام",d:"سيرة الخليفة عمر بن الخطاب."},
+{id:"d3",t:"الحجاج",y:2003,k:"مسلسل",c:"سوريا",e:"العصر الأموي",d:"سيرة الحجاج بن يوسف الثقفي."},
+{id:"d4",t:"صقر قريش",y:2002,k:"مسلسل",c:"سوريا",e:"الأندلس",d:"عبد الرحمن الداخل وتأسيس الحكم الأموي في الأندلس."},
+{id:"d5",t:"ربيع قرطبة",y:2003,k:"مسلسل",c:"سوريا",e:"الأندلس",d:"حقبة الخلافة الأموية في قرطبة."},
+{id:"d6",t:"ملوك الطوائف",y:2005,k:"مسلسل",c:"سوريا",e:"الأندلس",d:"سقوط الخلافة وتفكك الأندلس إلى دويلات."},
+{id:"d7",t:"الحشاشين",y:2024,k:"مسلسل",c:"مصر",e:"العصر السلجوقي",d:"طائفة الحشاشين بقيادة حسن الصباح."},
+{id:"d8",t:"قيامة أرطغرل",y:2014,k:"مسلسل",c:"تركيا",e:"العصر السلجوقي",d:"حياة أرطغرل والد مؤسس الدولة العثمانية."},
+{id:"d9",t:"المؤسس عثمان",y:2019,k:"مسلسل",c:"تركيا",e:"العصر العثماني",d:"تأسيس الدولة العثمانية."},
+{id:"d10",t:"حريم السلطان",y:2011,k:"مسلسل",c:"تركيا",e:"العصر العثماني",d:"عهد السلطان سليمان القانوني."},
+{id:"d11",t:"السلطان عبد الحميد",y:2017,k:"مسلسل",c:"تركيا",e:"العصر العثماني",d:"عهد السلطان عبد الحميد الثاني."},
+{id:"d12",t:"التغريبة الفلسطينية",y:2004,k:"مسلسل",c:"سوريا",e:"العصر الحديث",d:"رحلة عائلة فلسطينية منذ ثلاثينيات القرن العشرين."},
+{id:"d13",t:"خالد بن الوليد",k:"مسلسل",y:2006,c:"سوريا",e:"صدر الإسلام",d:"سيرة سيف الله المسلول وفتوحاته."},
+{id:"d14",t:"صلاح الدين الأيوبي",k:"مسلسل",y:2023,c:"تركيا",e:"العصر الأيوبي",d:"فتح بيت المقدس بقيادة صلاح الدين."},
+{id:"d15",t:"محمد الفاتح",k:"مسلسل",y:2024,c:"تركيا",e:"العصر العثماني",d:"حياة السلطان محمد الفاتح وفتح القسطنطينية."},
+{id:"d16",t:"الرسالة",k:"فيلم",y:1976,c:"سوريا / ليبيا",e:"صدر الإسلام",d:"قصة بعثة النبي ﷺ وبدايات الإسلام، إخراج مصطفى العقاد."},
+{id:"d17",t:"عمر المختار",k:"فيلم",y:1981,c:"ليبيا",e:"العصر الحديث",d:"مقاومة عمر المختار للاحتلال الإيطالي في ليبيا."},
+{id:"d18",t:"الناصر صلاح الدين",k:"فيلم",y:1963,c:"مصر",e:"العصر الأيوبي",d:"معارك صلاح الدين مع الصليبيين، إخراج يوسف شاهين."},
+{id:"d19",t:"واإسلاماه",k:"فيلم",y:1961,c:"مصر",e:"العصر المملوكي",d:"قصة قطز ومعركة عين جالوت ضد المغول."},
+{id:"d20",t:"فتح 1453",k:"فيلم",y:2012,c:"تركيا",e:"العصر العثماني",d:"فتح القسطنطينية على يد السلطان محمد الفاتح."},
+{id:"d21",t:"الشيماء",k:"فيلم",y:1972,c:"مصر",e:"صدر الإسلام",d:"قصة الشيماء أخت النبي ﷺ من الرضاعة."},
+{id:"d22",t:"خالد بن الوليد",k:"فيلم",y:1958,c:"مصر",e:"صدر الإسلام",d:"فتوحات القائد خالد بن الوليد."},
+{id:"d23",t:"فجر الإسلام",k:"فيلم",y:1971,c:"مصر",e:"صدر الإسلام",d:"بدايات الدعوة الإسلامية في مكة."}
 ];
-var KEY="tarikhiyat-v1",user=[],seen={},era="الكل";
+var KEY="tarikhiyat-v1",user=[],seen={},era="الكل",kind="الكل";
 var $=function(i){return document.getElementById(i)};
 function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p.user)user=p.user;if(p.seen)seen=p.seen}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({user:user,seen:seen}))}catch(e){}}
 function all(){return DATA.concat(user)}
 function norm(s){return String(s||"").replace(/[\u064B-\u065F]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase()}
+function kinds(){
+  var box=$("kinds");box.innerHTML="";
+  ["الكل","مسلسل","فيلم"].forEach(function(k){
+    var b=document.createElement("button");b.type="button";b.textContent=k==="الكل"?"الكل":(k==="مسلسل"?"مسلسلات":"أفلام");b.setAttribute("aria-pressed",k===kind);
+    b.onclick=function(){kind=k;render()};box.appendChild(b);
+  });
+}
 function chips(){
   var eras=["الكل"];all().forEach(function(x){if(x.e&&eras.indexOf(x.e)<0)eras.push(x.e)});
   if(eras.indexOf(era)<0)era="الكل";
@@ -96,13 +116,14 @@ function chips(){
   });
 }
 function render(){
-  chips();
+  kinds();chips();
   var q=norm($("q").value),items=all().filter(function(x){
     if(era!=="الكل"&&x.e!==era)return false;
+    if(kind!=="الكل"&&(x.k||"مسلسل")!==kind)return false;
     return !q||norm([x.t,x.c,x.e,x.d].join(" ")).indexOf(q)>=0;
   }).sort(function(a,b){return (a.y||0)-(b.y||0)});
   var total=all().length,n=all().filter(function(x){return seen[x.id]}).length;
-  $("stat").textContent="شاهدت "+n+" من "+total+" مسلسلاً";
+  $("stat").textContent="شاهدت "+n+" من "+total;
   var ul=$("list");ul.innerHTML="";
   if(!items.length){var e=document.createElement("li");e.className="empty";e.textContent="لا توجد نتائج. جرّب كلمة أخرى أو أضف المسلسل بنفسك.";e.style.display="block";ul.appendChild(e);return}
   items.forEach(function(x){
@@ -112,7 +133,7 @@ function render(){
     b.onclick=function(){if(seen[x.id])delete seen[x.id];else seen[x.id]=1;save();render()};
     var d=document.createElement("div");d.className="body";
     var t=document.createElement("div");t.className="t";t.textContent=x.t;
-    var m=document.createElement("div");m.className="meta";m.textContent=[x.y,x.c,x.e].filter(Boolean).join(" – ");
+    var m=document.createElement("div");m.className="meta";m.textContent=[x.k||"مسلسل",x.y,x.c,x.e].filter(Boolean).join(" – ");
     d.appendChild(t);d.appendChild(m);
     if(x.d){var s=document.createElement("div");s.className="d";s.textContent=x.d;d.appendChild(s)}
     if(x.u){var r=document.createElement("button");r.type="button";r.className="rm";r.textContent="حذف";
@@ -123,7 +144,7 @@ function render(){
 $("q").addEventListener("input",render);
 $("add").addEventListener("click",function(){
   var t=$("nt").value.trim();if(!t){$("nt").focus();return}
-  user.push({id:"u"+Date.now(),u:1,t:t,y:parseInt($("ny").value,10)||0,c:$("nc").value.trim(),e:$("ne").value.trim(),d:$("nd").value.trim()});
+  user.push({id:"u"+Date.now(),u:1,k:$("nk").value,t:t,y:parseInt($("ny").value,10)||0,c:$("nc").value.trim(),e:$("ne").value.trim(),d:$("nd").value.trim()});
   ["nt","ny","nc","ne","nd"].forEach(function(i){$(i).value=""});
   save();render();
 });
